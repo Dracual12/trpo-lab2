@@ -14,6 +14,10 @@ class UsersAPI:
 
     def __call__(self, environ, start_response):
         status, data, headers = self._dispatch(environ)
+        return self._respond(start_response, status, data, headers)
+
+    @staticmethod
+    def _respond(start_response, status, data, headers):
         body = (
             b""
             if data is None
@@ -45,6 +49,11 @@ class UsersAPI:
                 self.users[self.next_id] = user
                 self.next_id += 1
                 return 201, user, [("Location", f"/users/{user['id']}")]
+        if path.startswith("/users/"):
+            identifier = path[len("/users/") :]
+            user_id = int(identifier)
+            if method == "GET":
+                return 200, self.users[user_id], []
         return 404, {"error": "Маршрут не найден"}, []
 
     @staticmethod
