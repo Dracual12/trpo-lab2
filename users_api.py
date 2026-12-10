@@ -93,6 +93,9 @@ class UsersAPI:
                     raise APIError(409, "Email уже используется")
                 self.users[user_id] = {"id": user_id, **updated}
                 return 200, self.users[user_id], []
+            if method == "DELETE":
+                del self.users[user_id]
+                return 204, None, []
         return 404, {"error": "Маршрут не найден"}, []
 
     @staticmethod
