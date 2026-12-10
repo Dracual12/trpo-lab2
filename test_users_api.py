@@ -188,6 +188,18 @@ class UserAPITests(unittest.TestCase):
                         400,
                     )
 
+    def test_15_method_not_allowed(self):
+        self.create_user()
+        for method, path, allowed in [
+            ("PUT", "/users", "GET, POST"),
+            ("POST", "/users/1", "GET, PATCH, DELETE"),
+        ]:
+            with self.subTest(method=method, path=path):
+                status, body, headers = self.request(method, path, {})
+                self.assertEqual(status, 405)
+                self.assertEqual(headers["Allow"], allowed)
+        self.assertEqual(self.request("GET", "/unknown")[0], 404)
+
 
 if __name__ == "__main__":
     unittest.main()
