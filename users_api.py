@@ -52,6 +52,11 @@ class UsersAPI:
                 return 200, list(self.users.values()), []
             if method == "POST":
                 payload = self._read_payload(environ)
+                if not isinstance(payload, dict) or set(payload) != {"name", "email"}:
+                    raise APIError(400, "Нужны поля name и email")
+                if not isinstance(payload["name"], str) or not payload["name"].strip():
+                    raise APIError(400, "Имя должно быть непустой строкой")
+                payload = {**payload, "name": payload["name"].strip()}
                 user = {
                     "id": self.next_id,
                     "name": payload["name"],
