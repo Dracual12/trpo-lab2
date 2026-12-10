@@ -50,6 +50,16 @@ class UsersAPI:
     def _dispatch(self, environ):
         method = environ["REQUEST_METHOD"]
         path = environ["PATH_INFO"]
+        if path == "/users" or path.startswith("/users/"):
+            allowed = (
+                ("GET", "POST") if path == "/users" else ("GET", "PATCH", "DELETE")
+            )
+            if method not in allowed:
+                return (
+                    405,
+                    {"error": "Метод не поддерживается"},
+                    [("Allow", ", ".join(allowed))],
+                )
         if path == "/users":
             if method == "GET":
                 return 200, list(self.users.values()), []
