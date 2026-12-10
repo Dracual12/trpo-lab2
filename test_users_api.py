@@ -120,6 +120,18 @@ class UserAPITests(unittest.TestCase):
         self.assertIn("error", body)
         self.assertEqual(len(self.request("GET", "/users")[1]), 1)
 
+    def test_08_patch_user(self):
+        user = self.create_user()
+        status, body, _ = self.request(
+            "PATCH", "/users/1", {"name": "Boris", "email": "boris@example.test"}
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(body["id"], user["id"])
+        self.assertEqual(body["name"], "Boris")
+        self.assertEqual(
+            self.request("GET", "/users/1")[1]["email"], "boris@example.test"
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
