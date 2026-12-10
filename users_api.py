@@ -5,6 +5,14 @@ from http import HTTPStatus
 from wsgiref.simple_server import make_server
 
 
+class APIError(Exception):
+    """Ошибка запроса с HTTP-статусом и понятным сообщением."""
+
+    def __init__(self, status, message):
+        self.status = status
+        self.message = message
+
+
 class UsersAPI:
     """Обрабатывает запросы к коллекции пользователей и отдельной записи."""
 
@@ -13,7 +21,10 @@ class UsersAPI:
         self.next_id = 1
 
     def __call__(self, environ, start_response):
-        status, data, headers = self._dispatch(environ)
+        try:
+            status, data, headers = self._dispatch(environ)
+        except APIError as error:
+            status, data, headers = error.status, {"error": error.message}, []
         return self._respond(start_response, status, data, headers)
 
     @staticmethod
@@ -53,6 +64,8 @@ class UsersAPI:
             identifier = path[len("/users/") :]
             user_id = int(identifier)
             if method == "GET":
+                if user_id not in self.users:
+                    raise APIError(404, "Пользователь не найден")
                 return 200, self.users[user_id], []
         return 404, {"error": "Маршрут не найден"}, []
 
