@@ -90,6 +90,16 @@ class UserAPITests(unittest.TestCase):
         self.assertEqual(status, 404)
         self.assertIn("error", body)
 
+    def test_05_validate_name(self):
+        for payload in [
+            {"name": " ", "email": "a@example.test"},
+            {"email": "a@example.test"},
+            {"name": 42, "email": "a@example.test"},
+        ]:
+            with self.subTest(payload=payload):
+                self.assertEqual(self.request("POST", "/users", payload)[0], 400)
+        self.assertEqual(self.create_user(" Anna ")["name"], "Anna")
+
 
 if __name__ == "__main__":
     unittest.main()
