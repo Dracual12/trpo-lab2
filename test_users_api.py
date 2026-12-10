@@ -1,0 +1,73 @@
+"""HTTP-тесты API пользователей, полученные за 15 итераций TDD."""
+
+import json
+import threading
+import unittest
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+from wsgiref.simple_server import WSGIRequestHandler, make_server
+
+from users_api import create_app
+
+
+class QuietHandler(WSGIRequestHandler):
+    def log_message(self, format, *args):
+        pass
+
+
+class UserAPITests(unittest.TestCase):
+    def setUp(self):
+        self.server = make_server(
+            "127.0.0.1", 0, create_app(), handler_class=QuietHandler
+        )
+        self.thread = threading.Thread(
+            target=self.server.serve_forever,
+            kwargs={"poll_interval": 0.01},
+            daemon=True,
+        )
+        self.thread.start()
+        self.url = f"http://127.0.0.1:{self.server.server_port}"
+
+    def tearDown(self):
+        self.server.shutdown()
+        self.thread.join(timeout=2)
+        self.server.server_close()
+
+    def request(self, method, path, payload=None, raw=None):
+        data = (
+            raw
+            if raw is not None
+            else (json.dumps(payload).encode() if payload is not None else None)
+        )
+        request = Request(
+            self.url + path,
+            data=data,
+            method=method,
+            headers={"Content-Type": "application/json"},
+        )
+        try:
+            response = urlopen(request, timeout=3)
+        except HTTPError as error:
+            response = error
+        with response:
+            body = response.read().decode()
+            try:
+                body = json.loads(body) if body else None
+            except json.JSONDecodeError:
+                pass
+            return response.status, body, response.headers
+
+    def create_user(self, name="Anna", email="anna@example.test"):
+        status, user, _ = self.request("POST", "/users", {"name": name, "email": email})
+        self.assertEqual(status, 201)
+        return user
+
+    def test_01_empty_list(self):
+        status, body, headers = self.request("GET", "/users")
+        self.assertEqual(status, 200)
+        self.assertEqual(body, [])
+        self.assertIn("application/json", headers["Content-Type"])
+
+
+if __name__ == "__main__":
+    unittest.main()
