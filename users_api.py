@@ -1,1 +1,49 @@
-"""HTTP API пользователей, начало TDD."""
+"""Учебный HTTP API пользователей. Данные хранятся в памяти процесса."""
+
+import json
+from http import HTTPStatus
+from wsgiref.simple_server import make_server
+
+
+class UsersAPI:
+    """Обрабатывает запросы к коллекции пользователей и отдельной записи."""
+
+    def __init__(self):
+        self.users = {}
+        self.next_id = 1
+
+    def __call__(self, environ, start_response):
+        status, data, headers = self._dispatch(environ)
+        body = (
+            b""
+            if data is None
+            else json.dumps(data, ensure_ascii=False).encode("utf-8")
+        )
+        start_response(
+            f"{status} {HTTPStatus(status).phrase}",
+            [
+                ("Content-Type", "application/json; charset=utf-8"),
+                ("Content-Length", str(len(body))),
+            ]
+            + headers,
+        )
+        return [body]
+
+    def _dispatch(self, environ):
+        method = environ["REQUEST_METHOD"]
+        path = environ["PATH_INFO"]
+        if path == "/users":
+            if method == "GET":
+                return 200, list(self.users.values()), []
+        return 404, {"error": "Маршрут не найден"}, []
+
+
+def create_app():
+    """Создает независимый экземпляр приложения с пустым хранилищем."""
+    return UsersAPI()
+
+
+if __name__ == "__main__":
+    with make_server("127.0.0.1", 8084, create_app()) as server:
+        print("Users API: http://127.0.0.1:8084", flush=True)
+        server.serve_forever()
