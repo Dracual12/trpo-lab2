@@ -168,6 +168,15 @@ class UserAPITests(unittest.TestCase):
         self.assertEqual(self.request("DELETE", "/users/1")[0], 404)
         self.assertEqual(self.request("DELETE", "/users/999")[0], 404)
 
+    def test_13_invalid_json(self):
+        self.create_user()
+        for method, path in [("POST", "/users"), ("PATCH", "/users/1")]:
+            with self.subTest(method=method):
+                status, body, _ = self.request(method, path, raw=b"{")
+                self.assertEqual(status, 400)
+                self.assertIn("error", body)
+        self.assertEqual(self.request("GET", "/users/1")[1]["name"], "Anna")
+
 
 if __name__ == "__main__":
     unittest.main()
