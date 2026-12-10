@@ -137,6 +137,22 @@ class UserAPITests(unittest.TestCase):
         self.assertEqual(status, 404)
         self.assertIn("error", body)
 
+    def test_10_patch_validation_atomic(self):
+        original = self.create_user()
+        self.create_user("Boris", "boris@example.test")
+        for payload, expected in [
+            ({"name": ""}, 400),
+            ({"email": "wrong"}, 400),
+            ({"id": 99}, 400),
+            ({}, 400),
+            ({"email": "BORIS@example.test"}, 409),
+        ]:
+            with self.subTest(payload=payload):
+                self.assertEqual(
+                    self.request("PATCH", "/users/1", payload)[0], expected
+                )
+                self.assertEqual(self.request("GET", "/users/1")[1], original)
+
 
 if __name__ == "__main__":
     unittest.main()
