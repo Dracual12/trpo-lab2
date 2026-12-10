@@ -111,6 +111,15 @@ class UserAPITests(unittest.TestCase):
             self.create_user(email=" ANNA@Example.Test ")["email"], "anna@example.test"
         )
 
+    def test_07_duplicate_email(self):
+        self.create_user()
+        status, body, _ = self.request(
+            "POST", "/users", {"name": "Other", "email": "ANNA@example.test"}
+        )
+        self.assertEqual(status, 409)
+        self.assertIn("error", body)
+        self.assertEqual(len(self.request("GET", "/users")[1]), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
