@@ -31,4 +31,4 @@ def diagonal(width: float, height: float) -> float:
 
     if not is_valid(width, height):
         raise ValueError("Стороны должны быть положительными")
-    return width + height
+    return hypot(width, height)
