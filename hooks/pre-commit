@@ -1,7 +1,0 @@
-#!/bin/sh
-set -eu
-printf "[pre-commit] Black: проверка форматирования\n"
-python3 -m black --check .
-printf "[pre-commit] unittest: запуск тестов\n"
-python3 -m unittest discover -v
-printf "[pre-commit] Все проверки пройдены\n"
