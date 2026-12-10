@@ -26,6 +26,8 @@ class UsersAPI:
             status, data, headers = self._dispatch(environ)
         except APIError as error:
             status, data, headers = error.status, {"error": error.message}, []
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            status, data, headers = 400, {"error": "Некорректный JSON"}, []
         return self._respond(start_response, status, data, headers)
 
     @staticmethod
