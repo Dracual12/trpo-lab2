@@ -85,6 +85,11 @@ class UserAPITests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(body, user)
 
+    def test_04_get_missing(self):
+        status, body, _ = self.request("GET", "/users/999")
+        self.assertEqual(status, 404)
+        self.assertIn("error", body)
+
 
 if __name__ == "__main__":
     unittest.main()
