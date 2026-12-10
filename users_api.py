@@ -74,8 +74,25 @@ class UsersAPI:
             if method == "PATCH":
                 user = self._find(user_id)
                 payload = self._read_payload(environ)
-                user.update(payload)
-                return 200, user, []
+                if (
+                    not isinstance(payload, dict)
+                    or not payload
+                    or set(payload) - {"name", "email"}
+                ):
+                    raise APIError(400, "Разрешены только name и email")
+                updated = self._validate(
+                    {
+                        "name": payload.get("name", user["name"]),
+                        "email": payload.get("email", user["email"]),
+                    }
+                )
+                if any(
+                    other["id"] != user_id and other["email"] == updated["email"]
+                    for other in self.users.values()
+                ):
+                    raise APIError(409, "Email уже используется")
+                self.users[user_id] = {"id": user_id, **updated}
+                return 200, self.users[user_id], []
         return 404, {"error": "Маршрут не найден"}, []
 
     @staticmethod
