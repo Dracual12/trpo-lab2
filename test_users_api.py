@@ -153,6 +153,15 @@ class UserAPITests(unittest.TestCase):
                 )
                 self.assertEqual(self.request("GET", "/users/1")[1], original)
 
+    def test_11_delete_user(self):
+        self.create_user()
+        self.create_user("Boris", "boris@example.test")
+        status, body, _ = self.request("DELETE", "/users/1")
+        self.assertEqual(status, 204)
+        self.assertIsNone(body)
+        self.assertEqual(self.request("GET", "/users/1")[0], 404)
+        self.assertEqual(self.request("GET", "/users/2")[0], 200)
+
 
 if __name__ == "__main__":
     unittest.main()
