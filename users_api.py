@@ -35,7 +35,22 @@ class UsersAPI:
         if path == "/users":
             if method == "GET":
                 return 200, list(self.users.values()), []
+            if method == "POST":
+                payload = self._read_payload(environ)
+                user = {
+                    "id": self.next_id,
+                    "name": payload["name"],
+                    "email": payload["email"],
+                }
+                self.users[self.next_id] = user
+                self.next_id += 1
+                return 201, user, [("Location", f"/users/{user['id']}")]
         return 404, {"error": "Маршрут не найден"}, []
+
+    @staticmethod
+    def _read_payload(environ):
+        length = int(environ.get("CONTENT_LENGTH") or 0)
+        return json.loads(environ["wsgi.input"].read(length).decode("utf-8"))
 
 
 def create_app():
