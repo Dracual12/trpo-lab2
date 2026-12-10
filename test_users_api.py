@@ -132,6 +132,11 @@ class UserAPITests(unittest.TestCase):
             self.request("GET", "/users/1")[1]["email"], "boris@example.test"
         )
 
+    def test_09_patch_missing(self):
+        status, body, _ = self.request("PATCH", "/users/999", {"name": "Anna"})
+        self.assertEqual(status, 404)
+        self.assertIn("error", body)
+
 
 if __name__ == "__main__":
     unittest.main()
