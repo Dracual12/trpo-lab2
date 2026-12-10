@@ -68,6 +68,17 @@ class UserAPITests(unittest.TestCase):
         self.assertEqual(body, [])
         self.assertIn("application/json", headers["Content-Type"])
 
+    def test_02_create_user(self):
+        status, user, headers = self.request(
+            "POST", "/users", {"name": "Anna", "email": "anna@example.test"}
+        )
+        self.assertEqual(status, 201)
+        self.assertEqual(user, {"id": 1, "name": "Anna", "email": "anna@example.test"})
+        self.assertEqual(headers["Location"], "/users/1")
+        second = self.create_user("Boris", "boris@example.test")
+        self.assertEqual(second["id"], 2)
+        self.assertEqual(len(self.request("GET", "/users")[1]), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
