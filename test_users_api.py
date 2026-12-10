@@ -177,6 +177,17 @@ class UserAPITests(unittest.TestCase):
                 self.assertIn("error", body)
         self.assertEqual(self.request("GET", "/users/1")[1]["name"], "Anna")
 
+    def test_14_invalid_id(self):
+        for identifier in ["abc", "0", "-1", "1.5"]:
+            for method in ["GET", "PATCH", "DELETE"]:
+                with self.subTest(identifier=identifier, method=method):
+                    self.assertEqual(
+                        self.request(method, "/users/" + identifier, {"name": "Anna"})[
+                            0
+                        ],
+                        400,
+                    )
+
 
 if __name__ == "__main__":
     unittest.main()
