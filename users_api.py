@@ -54,6 +54,10 @@ class UsersAPI:
             if method == "POST":
                 payload = self._read_payload(environ)
                 payload = self._validate(payload)
+                if any(
+                    user["email"] == payload["email"] for user in self.users.values()
+                ):
+                    raise APIError(409, "Email уже используется")
                 user = {
                     "id": self.next_id,
                     "name": payload["name"],
