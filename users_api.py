@@ -70,6 +70,8 @@ class UsersAPI:
                 return 201, user, [("Location", f"/users/{user['id']}")]
         if path.startswith("/users/"):
             identifier = path[len("/users/") :]
+            if not re.fullmatch(r"[1-9][0-9]*", identifier):
+                raise APIError(400, "ID должен быть положительным целым числом")
             user_id = int(identifier)
             if method == "GET":
                 return 200, self._find(user_id), []
