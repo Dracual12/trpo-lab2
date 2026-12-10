@@ -79,6 +79,12 @@ class UserAPITests(unittest.TestCase):
         self.assertEqual(second["id"], 2)
         self.assertEqual(len(self.request("GET", "/users")[1]), 2)
 
+    def test_03_get_user(self):
+        user = self.create_user()
+        status, body, _ = self.request("GET", f"/users/{user['id']}")
+        self.assertEqual(status, 200)
+        self.assertEqual(body, user)
+
 
 if __name__ == "__main__":
     unittest.main()
