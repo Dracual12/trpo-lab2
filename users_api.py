@@ -70,11 +70,9 @@ class UsersAPI:
             identifier = path[len("/users/") :]
             user_id = int(identifier)
             if method == "GET":
-                if user_id not in self.users:
-                    raise APIError(404, "Пользователь не найден")
-                return 200, self.users[user_id], []
+                return 200, self._find(user_id), []
             if method == "PATCH":
-                user = self.users[user_id]
+                user = self._find(user_id)
                 payload = self._read_payload(environ)
                 user.update(payload)
                 return 200, user, []
@@ -98,6 +96,11 @@ class UsersAPI:
             raise APIError(400, "Некорректный email")
         payload["email"] = payload["email"].strip().lower()
         return payload
+
+    def _find(self, user_id):
+        if user_id not in self.users:
+            raise APIError(404, "Пользователь не найден")
+        return self.users[user_id]
 
 
 def create_app():
