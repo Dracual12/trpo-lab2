@@ -3,6 +3,7 @@
 import json
 from http import HTTPStatus
 from wsgiref.simple_server import make_server
+import re
 
 
 class APIError(Exception):
@@ -52,11 +53,7 @@ class UsersAPI:
                 return 200, list(self.users.values()), []
             if method == "POST":
                 payload = self._read_payload(environ)
-                if not isinstance(payload, dict) or set(payload) != {"name", "email"}:
-                    raise APIError(400, "Нужны поля name и email")
-                if not isinstance(payload["name"], str) or not payload["name"].strip():
-                    raise APIError(400, "Имя должно быть непустой строкой")
-                payload = {**payload, "name": payload["name"].strip()}
+                payload = self._validate(payload)
                 user = {
                     "id": self.next_id,
                     "name": payload["name"],
@@ -78,6 +75,20 @@ class UsersAPI:
     def _read_payload(environ):
         length = int(environ.get("CONTENT_LENGTH") or 0)
         return json.loads(environ["wsgi.input"].read(length).decode("utf-8"))
+
+    @staticmethod
+    def _validate(payload):
+        if not isinstance(payload, dict) or set(payload) != {"name", "email"}:
+            raise APIError(400, "Нужны поля name и email")
+        if not isinstance(payload["name"], str) or not payload["name"].strip():
+            raise APIError(400, "Имя должно быть непустой строкой")
+        payload = {**payload, "name": payload["name"].strip()}
+        if not isinstance(payload["email"], str) or not re.fullmatch(
+            r"[^@\s]+@[^@\s]+\.[^@\s]+", payload["email"].strip()
+        ):
+            raise APIError(400, "Некорректный email")
+        payload["email"] = payload["email"].strip().lower()
+        return payload
 
 
 def create_app():
