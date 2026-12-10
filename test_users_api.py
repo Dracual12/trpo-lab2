@@ -162,6 +162,12 @@ class UserAPITests(unittest.TestCase):
         self.assertEqual(self.request("GET", "/users/1")[0], 404)
         self.assertEqual(self.request("GET", "/users/2")[0], 200)
 
+    def test_12_delete_missing(self):
+        self.create_user()
+        self.assertEqual(self.request("DELETE", "/users/1")[0], 204)
+        self.assertEqual(self.request("DELETE", "/users/1")[0], 404)
+        self.assertEqual(self.request("DELETE", "/users/999")[0], 404)
+
 
 if __name__ == "__main__":
     unittest.main()
