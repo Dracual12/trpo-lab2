@@ -73,6 +73,11 @@ class UsersAPI:
                 if user_id not in self.users:
                     raise APIError(404, "Пользователь не найден")
                 return 200, self.users[user_id], []
+            if method == "PATCH":
+                user = self.users[user_id]
+                payload = self._read_payload(environ)
+                user.update(payload)
+                return 200, user, []
         return 404, {"error": "Маршрут не найден"}, []
 
     @staticmethod
